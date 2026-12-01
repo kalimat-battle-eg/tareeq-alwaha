@@ -162,6 +162,7 @@ function joinRoom(ws, room, name, skin) {
   const taken = new Set(room.players.map(x => x.color));
   p.color = [0, 1, 2, 3].find(c => !taken.has(c));
   room.players.push(p);
+  if (room.mode === 'team') { p.team = (room.players.length - 1) % 2; p.color = p.team === 0 ? 0 : 2; }
   if (!room.host) room.host = p.id;
   ws._room = room; ws._pid = p.id;
   send(ws, { t: 'joined', you: p.id, code: room.code, host: room.host, phase: room.phase, quick: !!room.quick, mode: room.mode });
