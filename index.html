@@ -35,7 +35,7 @@ input.code{letter-spacing:6px;text-transform:uppercase;direction:ltr}
 .pills{display:flex;flex-direction:column;gap:8px;width:100%;max-width:380px}
 .pill{display:flex;align-items:center;gap:10px;background:#ffffff12;border-radius:14px;padding:10px 12px;font-weight:700}
 .dot{width:24px;height:24px;border-radius:50%;border:3px solid #fff8;flex:none}
-.c0{background:#e0574d}.c1{background:#3fb36b}.c2{background:#3b82e0}.c3{background:#f2b632}
+.c0{background:#e0574d}.c1{background:#3fb36b}.c2{background:#f2b632}.c3{background:#3b82e0}
 .bot{font-size:11px;background:#ffffff22;border-radius:99px;padding:2px 8px;color:#cbb7ff;margin-inline-start:auto}
 .codebox{background:#ffffff12;border-radius:16px;padding:14px;text-align:center;width:100%;max-width:380px}
 .codebox .code{font-size:44px;font-weight:900;letter-spacing:10px;color:#ffd877;direction:ltr}
@@ -104,45 +104,10 @@ input.code{letter-spacing:6px;text-transform:uppercase;direction:ltr}
 .gain{background:#ffffff12;border-radius:14px;padding:12px;width:100%;max-width:380px;font-size:14px;line-height:2;text-align:center}
 .foot{font-size:12px;color:#8f84c0;margin-top:auto;text-align:center}
 </style>
-<style>
-#splash{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:radial-gradient(circle at 50% 30%,#4b3a9e,#241a55 70%);transition:opacity .5s,visibility .5s}
-#splash.off{opacity:0;visibility:hidden;pointer-events:none}
-.sp-sun{position:absolute;width:210px;height:210px;border-radius:50%;background:radial-gradient(circle,#ffd877,#ffb84d 60%,#ff9a8c00 72%);top:14%;filter:blur(2px);opacity:.55;animation:spsun 3s ease-in-out infinite}
-.sp-palm{font-size:74px;animation:spbob 2.2s ease-in-out infinite;filter:drop-shadow(0 10px 14px #0006)}
-.sp-logo{font-size:34px;font-weight:900;color:#fff;margin:0;text-shadow:0 4px 0 #00000033}
-.sp-sub{font-size:14px;color:#ffe9b8;opacity:.9}
-.sp-path{display:flex;gap:8px;margin-top:14px}
-.sp-path i{width:26px;height:26px;border-radius:8px;background:linear-gradient(180deg,#fffdf6,#fdf3dd);border:2px solid #e6c98a;animation:spstep 1.4s ease-in-out infinite}
-.sp-path i:nth-child(2){animation-delay:.12s}.sp-path i:nth-child(3){animation-delay:.24s}.sp-path i:nth-child(4){animation-delay:.36s}.sp-path i:nth-child(5){animation-delay:.48s}.sp-path i:nth-child(6){animation-delay:.6s;background:linear-gradient(180deg,#fff2b8,#f5b62a);border-color:#c98a12}
-.sp-bar{width:180px;height:6px;border-radius:99px;background:#ffffff2e;overflow:hidden;margin-top:16px}
-.sp-bar b{display:block;height:100%;width:40%;border-radius:99px;background:linear-gradient(90deg,#3fe0c5,#ffd877);animation:spfill 1.5s ease-in-out infinite}
-@keyframes spsun{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
-@keyframes spbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
-@keyframes spstep{0%,100%{transform:translateY(0);opacity:.6}50%{transform:translateY(-6px);opacity:1}}
-@keyframes spfill{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
-.board{background:linear-gradient(180deg,#fff8e6,#ffe7bf 60%,#f6d9a6)!important;border:4px solid #e2bd7c!important;border-radius:22px!important;box-shadow:0 10px 30px #0007,inset 0 0 26px #d9b47a55!important;padding:6px}
-.sq{font-size:clamp(8px,1.9vh,13px)!important;color:#7a5f24!important}
-.sq b{inset:2px!important;border-radius:30%!important;background:linear-gradient(180deg,#ffffff,#fff8e6)!important;border:3.5px solid #e6c98a;box-shadow:0 3px 0 #dcbe83,inset 0 -3px 7px #00000010}
-.sq .n{position:absolute;bottom:1px;left:0;right:0;text-align:center;font-size:9px;font-weight:900;color:#a8832e;z-index:2;line-height:1}
-.sq.boost b{background:linear-gradient(180deg,#c8f7e6,#3fd3a8)!important;border-color:#12a37b!important;box-shadow:0 3px 0 #0d8a68,0 0 14px #3fe0c577!important}
-.sq.trap b{background:linear-gradient(180deg,#ffc7bd,#f07a68)!important;border-color:#c2452f!important;box-shadow:0 3px 0 #a83a26!important}
-.sq.start b{background:linear-gradient(180deg,#fffef8,#fff3d4)!important;border-color:#c9a35a!important}
-.sq.goal b{background:linear-gradient(180deg,#fff2b8,#f5b62a)!important;border-color:#c98a12!important;box-shadow:0 3px 0 #b57a0c,0 0 20px #ffd877cc!important}
-.tok{width:11.5%!important;border:3px solid #fff!important;box-shadow:0 5px 10px #00000055,0 0 0 3px #ffffff66,inset 0 -6px 10px #00000055,inset 0 5px 7px #ffffff88!important}
-.base{position:absolute;border-radius:16px;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 16px #00000022,0 4px 10px #00000022;border:3px solid #ffffff55}
-.base i{position:absolute;inset:13%;border-radius:12px;background:#fffdf6;box-shadow:inset 0 0 10px #00000014}
-.base span{position:absolute;bottom:3px;left:0;right:0;text-align:center;font-size:10px;font-weight:900;color:#ffffffcc;z-index:2}
-.base.b0{background:linear-gradient(180deg,#ff8a80,#e0443f);border-color:#c33b36}
-.base.b1{background:linear-gradient(180deg,#7fe0a0,#1f9c4a);border-color:#188a3f}
-.base.b2{background:linear-gradient(180deg,#8fc9ff,#2f7fd6);border-color:#2569b4}
-.base.b3{background:linear-gradient(180deg,#ffe08a,#f0b229);border-color:#cf9a16}
-.centre{position:absolute;border-radius:18px;background:radial-gradient(circle at 50% 35%,#fff6cf,#f7c948 70%);border:3px solid #c98a12;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 0 26px #ffd87799,inset 0 0 18px #ffffffaa}
-.centre b{font-size:clamp(16px,4vh,26px);line-height:1}
-.centre span{font-size:9px;font-weight:900;color:#8a5a06}
-</style></head>
+</head>
 <body>
 <button class="mute" id="mute">🔊</button>
-<div id="confetti"></div><div id="toast"></div><div id="splash"><div class="sp-sun"></div><div class="sp-palm">\u{1F334}</div><h1 class="sp-logo">\u0637\u0631\u064a\u0642 \u0627\u0644\u0648\u0627\u062d\u0629</h1><div class="sp-sub">\u0633\u0628\u0627\u0642 \u0627\u0644\u0643\u0631\u0648\u062a \u0648\u0627\u0644\u062e\u0637\u0637</div><div class="sp-path"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="sp-bar"><b></b></div></div>
+<div id="confetti"></div><div id="toast"></div>
 
 <div class="screen on" id="s-home">
   <div style="font-size:54px;margin-top:6px">🏝️</div>
@@ -210,7 +175,7 @@ input.code{letter-spacing:6px;text-transform:uppercase;direction:ltr}
 <script>
 const $=id=>document.getElementById(id);
 const AR='٠١٢٣٤٥٦٧٨٩',ar=n=>String(n).replace(/\d/g,d=>AR[d]);
-const N=51,BOOST=[4,12,21,29,37,45],TRAP=[8,16,25,33,41,49],COLS=['#e0574d','#3fb36b','#f2b632','#3b82e0'],PAST=['#ffd1cc','#c5f0d4','#fde7a8','#c4dcfb'];
+const N=39,BOOST=[4,12,21,29],TRAP=[8,16,25,33],COLS=['#e0574d','#3fb36b','#f2b632','#3b82e0'],PAST=['#ffd1cc','#c5f0d4','#fde7a8','#c4dcfb'];
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id))}
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._x);t._x=setTimeout(()=>t.classList.remove('on'),2200)}
@@ -261,36 +226,16 @@ function renderLobby(m){
 }
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 // ---- board ----
-
-const GC=15,GR=15;
-const RING=(function(){const a=[];for(let c=0;c<=13;c++)a.push([c,0]);for(let r=1;r<=13;r++)a.push([13,r]);for(let c=12;c>=0;c--)a.push([c,13]);for(let r=12;r>=1;r--)a.push([0,r]);return a})();
-function cellRC(i){const p=RING[((i%RING.length)+RING.length)%RING.length];return{r:p[1],c:p[0]};}
-const cellXY=i=>{const p=cellRC(i);return{x:p.c/GC*100,y:p.r/GR*100}};
-const BASE=[{c0:1,r0:1},{c0:9,r0:1},{c0:1,r0:9},{c0:9,r0:9}];
-const OASIS={c0:5,r0:5,size:4};
-const OFF=[[-.22,-.22],[.22,-.22],[-.22,.22],[.22,.22]];
+const cellXY=i=>{const row=Math.floor(i/5),col=i%5;return{x:row%2===0?col:4-col,y:7-row}};
+const OFF=[[-.2,-.2],[.2,-.2],[-.2,.2],[.2,.2]];
 function buildBoard(){
-  const b=$('g-board');b.innerHTML='';b.style.aspectRatio='1/1';
-  BASE.forEach((bs,k)=>{const d=document.createElement('div');d.className='base b'+k;
-    d.style.left=(bs.c0/GC*100)+'%';d.style.top=(bs.r0/GR*100)+'%';
-    d.style.width=(4/GC*100)+'%';d.style.height=(4/GR*100)+'%';
-    d.innerHTML='<i></i>'+(k===myIdx()?'<span>بيتك</span>':'');b.appendChild(d)});
-  const o=document.createElement('div');o.className='centre';
-  o.style.left=(OASIS.c0/GC*100)+'%';o.style.top=(OASIS.r0/GR*100)+'%';
-  o.style.width=(OASIS.size/GC*100)+'%';o.style.height=(OASIS.size/GR*100)+'%';
-  o.innerHTML='<b>\u{1F3DD}\u{FE0F}</b><span>\u0627\u0644\u0648\u0627\u062d\u0629</span>';b.appendChild(o);
-  for(let i=0;i<=N;i++){const {x,y}=cellXY(i);const d=document.createElement('div');
-    d.className='sq'+(BOOST.includes(i)?' boost':TRAP.includes(i)?' trap':i===0?' start':i===N?' goal':'');
-    d.style.left=x+'%';d.style.top=y+'%';d.style.width=(100/GC)+'%';d.style.height=(100/GR)+'%';
-    d.innerHTML=`<b style="border-color:${PAST[i%4]}"></b><span>${BOOST.includes(i)?'⚡':TRAP.includes(i)?'🌵':''}</span>`+(i>0?`<i class="n">${ar(i)}</i>`:'');
-    b.appendChild(d)}
-  state.players.forEach((p,i)=>{const t=document.createElement('div');t.className='tok c'+p.color+(p.id===me?' me':'');t.id='tok'+i;t.textContent='';b.appendChild(t);place(i,dp[i],true)});
+  const b=$('g-board');b.innerHTML='';
+  for(let i=0;i<=N;i++){const {x,y}=cellXY(i);const d=document.createElement('div');d.className='sq'+(BOOST.includes(i)?' boost':TRAP.includes(i)?' trap':i===0?' start':i===N?' goal':'');
+    d.style.left=(x*20)+'%';d.style.top=(y*12.5)+'%';
+    d.innerHTML=`<b style="background:${PAST[i%4]}"></b><span>${BOOST.includes(i)?'⚡':TRAP.includes(i)?'🌵':i===0?'🏁':i===N?'🏝️':''}</span>`+(i>0&&i<N?`<i class="n">${ar(i)}</i>`:'');b.appendChild(d)}
+  state.players.forEach((p,i)=>{const t=document.createElement('div');t.className='tok c'+p.color+(p.id===me?' me':'');t.id='tok'+i;t.textContent=p.skin||[...p.name][0];b.appendChild(t);place(i,dp[i],true)});
 }
-function place(i,pos,noanim){const t=$('tok'+i);if(!t)return;let x,y;
-  if(pos<=0){const bs=BASE[i%4];x=(bs.c0+2)/GC*100;y=(bs.r0+2)/GR*100;}
-  else if(pos>=N){x=(OASIS.c0+OASIS.size/2)/GC*100;y=(OASIS.r0+OASIS.size/2)/GR*100;}
-  else{const {r,c}=cellRC(pos);const o=OFF[i%4];x=(c+.5+o[0]*.5)/GC*100;y=(r+.5+o[1]*.5)/GR*100;}
-  t.style.left=x+'%';t.style.top=y+'%';dp[i]=pos}
+function place(i,pos,noanim){const t=$('tok'+i);if(!t)return;const {x,y}=cellXY(pos);const o=OFF[i%4];t.style.left=((x+.5+o[0]*.8)*20)+'%';t.style.top=((y+.5+o[1]*.8)*12.5)+'%';dp[i]=pos}
 function sqEl(pos){return $('g-board').children[pos]}
 async function hop(i,from,to){const t=$('tok'+i);const dir=to>=from?1:-1;for(let s=from+dir;dir>0?s<=to:s>=to;s+=dir){place(i,s);t.classList.remove('hop');void t.offsetWidth;t.classList.add('hop');blip(480+(s%8)*40);await sleep(180)}}
 async function slide(i,to){place(i,to)}
@@ -344,7 +289,6 @@ function loadP(){let p;try{p=JSON.parse(localStorage.getItem('tw.prof')||'null')
 let prof=loadP();const saveP=()=>localStorage.setItem('tw.prof',JSON.stringify(prof));
 const lvl=x=>Math.floor(x/100)+1;
 const GOAL=3;
-(function(){const sp=document.getElementById('splash');if(!sp)return;const hide=function(){sp.classList.add('off');setTimeout(function(){sp.remove()},700)};if(document.readyState==='complete')setTimeout(hide,1100);else window.addEventListener('load',function(){setTimeout(hide,1100)});setTimeout(hide,2600)})();
 function renderProf(){
   const L=lvl(prof.xp);
   $('prof').innerHTML=`<div class="top"><span>مستوى ${ar(L)}</span><span>🏆 ${ar(prof.wins)} فوز من ${ar(prof.played)}</span><span>🔥 ${ar(prof.days)} يوم</span></div>

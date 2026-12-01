@@ -15,9 +15,9 @@ const server = http.createServer((req, res) => {
 const wss = new WebSocketServer({ server });
 
 // ---------- game rules ----------
-const N = 51;                       // last square (the oasis)
-const BOOST = new Set([4, 12, 21, 29, 37, 45]);   // +3
-const TRAP = new Set([8, 16, 25, 33, 41, 49]);    // -3
+const N = 39;                       // last square (the oasis)
+const BOOST = new Set([4, 12, 21, 29]);   // +3
+const TRAP = new Set([8, 16, 25, 33]);    // -3
 const SEQ = [2, 4, 1, 5, 3];              // kept for reference only
 const rndCard = () => 1 + R(5);            // random card 1..5 for every draw
 const BOT_NAMES = ['سلمى', 'يوسف', 'نور', 'كريم', 'هنا', 'عمر', 'مريم', 'آدم', 'ليلى', 'زياد'];
