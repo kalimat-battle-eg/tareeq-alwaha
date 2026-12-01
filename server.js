@@ -55,7 +55,7 @@ function beginTurn(room) {
   const p = cur(room);
   broadcast(room, { t: 'turn', idx: room.turn, state: pub(room) });
   if (p.bot || p.away || !p.ws) after(room, 800 + R(600), () => botPlay(room, p));
-  else after(room, 12000, () => { p.idle++; if (p.idle >= 3) p.away = true; play(room, p, 1); });
+  else after(room, 15000, () => { p.idle++; if (p.idle >= 3) p.away = true; play(room, p, 1); });
 }
 function landing(pos) { // effect of landing on a square
   if (BOOST.has(pos)) return { fx: 'boost', to2: Math.min(N, pos + 3) };

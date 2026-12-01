@@ -258,12 +258,12 @@ function startTimer(secs){clearInterval(tInt);const bar=$('g-timer');const end=D
 async function proc(m){
   if(m.t==='start'){state=m.state;phase='play';dp=state.players.map(()=>0);curIdx=-1;buildBoard();show('s-game');renderAll();fanfare(3);window._w=0;toast('السباق بدأ! الواحة في آخر الطريق 🏝️');return}
   if(!state)return;
-  if(m.t==='turn'){state=m.state;curIdx=m.idx;renderAll();const mine=curIdx===myIdx();if(mine){blip(700);vib(40);toast('دورك!')}startTimer(12);return}
+  if(m.t==='turn'){state=m.state;curIdx=m.idx;renderAll();const mine=curIdx===myIdx();if(mine){blip(700);vib(40);toast('دورك!')}startTimer(15);return}
   if(m.t==='moved'){clearInterval(tInt);const prev=state;state=m.state;const i=m.idx;
     $('g-hand').querySelectorAll('.card').forEach(x=>x.disabled=true);
     await hop(i,m.from,m.to);renderPlayers();
     // refresh hand display for mover (new card dealt)
-    if(i===myIdx()){renderHand(m.slot);canPlay=false;$('g-hand').querySelectorAll('.card').forEach(x=>x.disabled=true)}
+    if(i===myIdx()){renderHand(m.slot);canPlay=false;$('g-hand').querySelectorAll('.card').forEach(x=>x.disabled=true);$('g-status').textContent='✨ حركة حلوة!'}
     {const lead=state.players[i];if(m.to<N&&m.to>=N-6&&!window['_w'+i+'_'+(m.to>=N-3)]){window['_w'+i+'_'+(m.to>=N-3)]=1;toast('⚠️ '+(i===myIdx()?'انتي':lead.name)+' قرّبتي من الواحة! '+ar(N-m.to)+' خطوات بس');fanfare(2);flash('#ffd877')}}
     return}
   if(m.t==='effect'){state=m.state;const i=m.idx;const t=$('tok'+i);
