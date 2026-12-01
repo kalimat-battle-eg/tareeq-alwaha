@@ -118,8 +118,9 @@ input.code{letter-spacing:6px;text-transform:uppercase;direction:ltr}
   <div class="prof" id="prof"></div>
   <button class="btn" id="b-solo">العب ضد الكمبيوتر</button>
   <div class="row" id="solosize"><button class="chip" data-n="2">٢ لاعبين</button><button class="chip" data-n="3">٣ لاعبين</button><button class="chip on" data-n="4">٤ لاعبين</button></div>
-  <button class="btn" id="b-quick" style="background:linear-gradient(180deg,#ff9a8c,#e0574d);box-shadow:0 4px 0 #8f2a22;color:#fff">⚡ مباراة سريعة أونلاين</button>
-  <button class="btn teal" id="b-create">اعمل غرفة مع صحابك</button>
+  <button class="btn" id="b-quick" style="background:linear-gradient(180deg,#ff9a8c,#e0574d);box-shadow:0 4px 0 #8f2a22;color:#fff">⚡ مباراة أونلاين مع لاعبين</button>
+  <button class="btn teal" id="b-create">غرفة مع صحابك — كل واحد لوحده</button>
+  <button class="btn" id="b-team" style="background:linear-gradient(180deg,#7ad0ff,#3f8fd0);box-shadow:0 4px 0 #1f5480;color:#fff">غرفة مع صحابك — فرق ٢ ضد ٢</button>
   <input class="code" id="joincode" maxlength="4" placeholder="كود الغرفة">
   <button class="btn ghost" id="b-join">انضم</button>
   <button class="btn ghost" id="b-how" style="font-size:15px;padding:10px">إزاي ألعب؟</button>
@@ -197,7 +198,7 @@ function vib(n){try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}}
 function confetti(n){const c=$('confetti');for(let i=0;i<(n||60);i++){const el=document.createElement('i');el.style.right=Math.random()*100+'%';el.style.background=COLS[i%4];el.style.animationDuration=(1.6+Math.random()*1.8)+'s';el.style.animationDelay=(Math.random()*.7)+'s';c.appendChild(el);setTimeout(()=>el.remove(),4200)}}
 function popAt(el,txt){const r=el.getBoundingClientRect();const d=document.createElement('div');d.className='pop';d.textContent=txt;d.style.left=(r.left+r.width/2)+'px';d.style.top=(r.top)+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),1500)}
 // ---- net ----
-let ws=null,me=null,code=null,isHost=false,state=null,curIdx=-1,dp=[],phase='home',wantSolo=false,soloSize=4,saved=null;
+let ws=null,me=null,code=null,isHost=false,state=null,curIdx=-1,dp=[],phase='home',wantSolo=false,soloSize=4,saved=null,gameMode='ffa';
 function load(){try{saved=JSON.parse(localStorage.getItem('tw.sess')||'null')}catch(e){saved=null}}
 function save(){localStorage.setItem('tw.sess',JSON.stringify({pid:me,code}))}
 const send=o=>ws&&ws.readyState===1&&ws.send(JSON.stringify(o));
@@ -208,7 +209,7 @@ function connect(){return new Promise(res=>{if(ws&&ws.readyState===1)return res(
 let q=[],running=false;
 function handle(m){
   if(m.t==='queue'){phase='queue';show('s-queue');$('q-status').textContent='في الطابور: '+ar(m.n)+' • استنينا '+ar(m.waited)+' ثانية';$('q-hint').textContent=m.waited<m.fill?'لو مفيش لاعبين كفاية هنكمّل بلاعبين كمبيوتر (مكتوب جنب اسمهم) بعد '+ar(Math.max(0,m.fill-m.waited))+' ث':'بنجهّز السباق…';return}
-  if(m.t==='joined'){me=m.you;code=m.code;isHost=m.host===m.you;save();phase=m.phase==='lobby'?'lobby':phase;$('l-code').textContent=m.code;if(m.phase==='lobby'&&!m.quick){show('s-lobby');history.replaceState(null,'',location.pathname)}return}
+  if(m.t==='joined'){me=m.you;code=m.code;isHost=m.host===m.you;if(m.mode)gameMode=m.mode;save();phase=m.phase==='lobby'?'lobby':phase;$('l-code').textContent=m.code;if(m.phase==='lobby'&&!m.quick){show('s-lobby');history.replaceState(null,'',location.pathname)}return}
   if(m.t==='lobby'){isHost=m.host===me;renderLobby(m);return}
   if(m.t==='err'){toast(m.msg);return}
   if(m.t==='gone'){localStorage.removeItem('tw.sess');return}
@@ -218,9 +219,9 @@ async function run(){running=true;while(q.length){try{await proc(q.shift())}catc
 // ---- lobby ----
 function renderLobby(m){
   phase='lobby';show('s-lobby');$('l-code').textContent=m.code;
-  $('l-pills').innerHTML=m.players.map(p=>`<div class="pill"><span class="dot c${p.color}"></span>${esc(p.name)}${p.id===me?' (انت)':''}${p.connected?'':' ⚠️'}</div>`).join('');
-  $('l-note').textContent='الأماكن الفاضية بيكمّلها الكمبيوتر لحد '+ar(m.size)+' لاعبين.';
-  $('l-size').style.display=isHost?'flex':'none';
+  $('l-pills').innerHTML=m.players.map(p=>`<div class="pill"><span class="dot c${p.color}"></span>${esc(p.name)}${p.id===me?' (انت)':''}${m.mode==='team'?' · فريق '+ar((p.team||0)+1):''}${p.connected?'':' ⚠️'}</div>`).join('');
+  $('l-note').textContent=m.mode==='team'?'٤ لاعبين في فريقين ٢ ضد ٢. أول فريق يوصل لاعبيه الاتنين للواحة هو اللي يكسب.':'الأماكن الفاضية بيكمّلها الكمبيوتر لحد '+ar(m.size)+' لاعبين.';
+  $('l-size').style.display=(isHost&&m.mode!=='team')?'flex':'none';
   $('l-size').querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',+c.dataset.n===m.size));
   $('b-start').style.display=isHost?'block':'none';$('l-wait').style.display=isHost?'none':'block';
 }
@@ -240,7 +241,7 @@ function sqEl(pos){return $('g-board').children[pos]}
 async function hop(i,from,to){const t=$('tok'+i);const dir=to>=from?1:-1;for(let s=from+dir;dir>0?s<=to:s>=to;s+=dir){place(i,s);t.classList.remove('hop');void t.offsetWidth;t.classList.add('hop');blip(480+(s%8)*40);await sleep(180)}}
 async function slide(i,to){place(i,to)}
 // ---- render ----
-function renderPlayers(){$('g-players').innerHTML=state.players.map((p,i)=>`<div class="pc${i===curIdx?' turn':''}"><span class="dot c${p.color}"></span>${esc(p.name)}${p.bot?' 🤖':''}<span class="ps">${ar(dp[i]===undefined?p.pos:dp[i])}</span></div>`).join('')}
+function renderPlayers(){$('g-players').innerHTML=state.players.map((p,i)=>`<div class="pc${i===curIdx?' turn':''}"><span class="dot c${p.color}"></span>${esc(p.name)}${p.bot?' 🤖':''}${p.done?' 🏝️':''}<span class="ps">${ar(dp[i]===undefined?p.pos:dp[i])}</span></div>`).join('')}
 function myIdx(){return state?state.players.findIndex(p=>p.id===me):-1}
 function landHint(pos,c,idx){const to=Math.min(N,pos+c);let f=to;if(BOOST.includes(to))return '⚡';if(TRAP.includes(to))return '🌵';if(to>=N)return '🏝️';if(state.players.some((o,k)=>k!==idx&&o.pos===to))return '💥';return ''}
 let canPlay=false,handKey='';
@@ -272,11 +273,13 @@ async function proc(m){
     await sleep(700);renderPlayers();return}
   if(m.t==='bump'){state=m.state;const v=m.victim;bumpS();flash('#ffffff');vib([60,40,100]);const b=$('g-board');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');
     popAt($('tok'+v),'💥 رجّعته ٢');await sleep(350);place(v,m.to);await sleep(700);renderPlayers();return}
+  if(m.t==='home'){state=m.state;const i=m.idx;place(i,N);renderPlayers();toast('وصل الواحة! مستنيين زميله في الفريق');fanfare(2);return}
   if(m.t==='end'){state=m.state;clearInterval(tInt);await sleep(500);showEnd(m);return}
 }
 function showEnd(m){
-  phase='end';const w=state.players[m.winner];const won=w.id===me;
-  $('e-title').textContent=won?'🎉 مبروك! وصلتي الواحة الأولى':'🏝️ '+w.name+' وصل الواحة الأول';
+  phase='end';const w=state.players[m.winner];const myP=state.players.find(p=>p.id===me)||{team:-1};
+  const teamWin=(m.team!==undefined);const won=teamWin?(myP.team===m.team):(w.id===me);
+  $('e-title').textContent=teamWin?(won?'🎉 فريقك كسب!':'🏝️ الفريق التاني وصل الأول'):(won?'🎉 مبروك! وصلتي الواحة الأولى':'🏝️ '+w.name+' وصل الواحة الأول');
   const ps=state.players.map((p,i)=>({p,i,pos:i===m.winner?N+1:p.pos})).sort((a,b)=>b.pos-a.pos);
   $('e-list').innerHTML=ps.map((x,k)=>`<div class="stand"><span>${ar(k+1)}.</span><span class="dot c${x.p.color}"></span>${esc(x.p.name)}${x.p.id===me?' (انت)':''}<span class="r">${x.i===m.winner?'🏆':'مربع '+ar(x.p.pos)}</span></div>`).join('');
   $('e-gain').innerHTML=recordMatch(won);
@@ -317,7 +320,8 @@ $('name').value=localStorage.getItem('tw.name')||'';
 $('solosize').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{soloSize=+c.dataset.n;$('solosize').querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c))});
 async function fresh(){window._skipRejoin=true;if(ws){try{ws.onclose=null;ws.close()}catch(e){}}ws=null;q=[];await connect();window._skipRejoin=false}
 $('b-solo').onclick=async()=>{ac();await fresh();send({t:'create',name:nameVal(),size:soloSize,solo:true,skin:prof.skin})};
-$('b-create').onclick=async()=>{ac();await fresh();send({t:'create',name:nameVal(),size:4,skin:prof.skin})};
+$('b-create').onclick=async()=>{ac();await fresh();send({t:'create',name:nameVal(),size:4,skin:prof.skin,mode:'ffa'})};
+$('b-team').onclick=async()=>{ac();await fresh();send({t:'create',name:nameVal(),size:4,skin:prof.skin,mode:'team'})};
 $('b-join').onclick=async()=>{ac();const c=$('joincode').value.trim();if(c.length<4)return toast('اكتب كود الغرفة (٤ حروف)');await fresh();send({t:'join',name:nameVal(),code:c,skin:prof.skin})};
 $('l-size').querySelectorAll('.chip').forEach(c=>c.onclick=()=>send({t:'size',n:+c.dataset.n}));
 $('b-start').onclick=()=>send({t:'start'});

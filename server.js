@@ -15,7 +15,7 @@ const server = http.createServer((req, res) => {
 const wss = new WebSocketServer({ server });
 
 // ---------- game rules ----------
-const N = 39;                       // last square (the oasis)
+const N = +process.env.BOARD_N || 39; // last square (the oasis)
 const BOOST = new Set([4, 12, 21, 29]);   // +3
 const TRAP = new Set([8, 16, 25, 33]);    // -3
 const SEQ = [2, 4, 1, 5, 3];              // kept for reference only
@@ -27,15 +27,16 @@ const CODE_CH = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 function makeCode() { let c; do { c = Array.from({ length: 4 }, () => CODE_CH[R(CODE_CH.length)]).join(''); } while (rooms.has(c)); return c; }
 const send = (ws, o) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); };
 const broadcast = (room, o) => { for (const p of room.players) send(p.ws, o); };
-const pub = room => ({ players: room.players.map(p => ({ id: p.id, name: p.name, skin: p.skin, color: p.color, pos: p.pos, hand: p.hand, bot: p.bot, away: !!p.away, connected: p.bot || !!p.ws })), turn: room.turn });
-const lobbyMsg = room => ({ t: 'lobby', code: room.code, host: room.host, size: room.size, players: room.players.map(p => ({ id: p.id, name: p.name, color: p.color, bot: p.bot, connected: p.bot || !!p.ws })) });
+const pub = room => ({ mode: room.mode, players: room.players.map(p => ({ id: p.id, name: p.name, skin: p.skin, color: p.color, team: p.team, done: !!p.done, pos: p.pos, hand: p.hand, bot: p.bot, away: !!p.away, connected: p.bot || !!p.ws })), turn: room.turn });
+const lobbyMsg = room => ({ t: 'lobby', code: room.code, host: room.host, size: room.size, mode: room.mode, players: room.players.map(p => ({ id: p.id, name: p.name, color: p.color, team: p.team, bot: p.bot, connected: p.bot || !!p.ws })) });
 function colorsFor(size) { return size === 2 ? [0, 2] : size === 3 ? [0, 1, 2] : [0, 1, 2, 3]; }
 function after(room, ms, fn) { const tok = room.tok; setTimeout(() => { if (room.tok === tok && rooms.get(room.code) === room) fn(); }, ms); }
 
 const SKINS = ['⭐', '🌴', '🐪', '🚀', '👑', '🦅', '🔥'];
-function newPlayer(name, ws, bot, skin) { return { skin: SKINS.includes(skin) ? skin : '', id: 'p' + Math.random().toString(36).slice(2, 10), name, ws, bot: !!bot, pos: 0, hand: [], nxt: 0, idle: 0, away: false, color: 0 }; }
-function makeRoom(size) {
-  const room = { code: makeCode(), players: [], host: null, size, phase: 'lobby', turn: 0, tok: 0, stage: 'idle', timer: null };
+function newPlayer(name, ws, bot, skin) { return { skin: SKINS.includes(skin) ? skin : '', id: 'p' + Math.random().toString(36).slice(2, 10), name, ws, bot: !!bot, pos: 0, hand: [], nxt: 0, idle: 0, away: false, color: 0, team: 0, done: false }; }
+function makeRoom(size, mode) {
+  const team = mode === 'team';
+  const room = { code: makeCode(), players: [], host: null, size: team ? 4 : size, mode: team ? 'team' : 'ffa', phase: 'lobby', turn: 0, tok: 0, stage: 'idle', timer: null };
   rooms.set(room.code, room); return room;
 }
 function resetPlayer(p) { p.pos = 0; p.nxt = 0; p.hand = [rndCard(), rndCard(), rndCard()]; p.idle = 0; p.away = false; }
@@ -45,7 +46,8 @@ function startGame(room) {
   const names = BOT_NAMES.slice().sort(() => Math.random() - .5);
   while (room.players.length < room.size) room.players.push(newPlayer(names.pop(), null, true));
   const cols = colorsFor(room.size);
-  room.players.forEach((p, i) => { p.color = cols[i]; resetPlayer(p); });
+  const teamMode = room.mode === 'team';
+  room.players.forEach((p, i) => { p.team = teamMode ? (i % 2) : i; p.color = teamMode ? (p.team === 0 ? 0 : 2) : cols[i]; p.done = false; resetPlayer(p); });
   room.phase = 'play'; room.turn = 0; room.tok++;
   broadcast(room, { t: 'start', state: pub(room), code: room.code });
   after(room, 1500, () => beginTurn(room));
@@ -115,8 +117,27 @@ function play(room, p, k) {
     eff();
   });
 }
-function nextTurnFn(room) { room.turn = (room.turn + 1) % room.players.length; beginTurn(room); }
+function nextTurnFn(room) {
+  let n = room.turn;
+  for (let k = 0; k < room.players.length; k++) {
+    n = (n + 1) % room.players.length;
+    if (!(room.mode === 'team' && room.players[n].done)) break;
+  }
+  room.turn = n; beginTurn(room);
+}
 function win(room, p) {
+  if (room.mode === 'team') {
+    p.done = true;
+    const mate = room.players.find(o => o !== p && o.team === p.team);
+    if (mate && !mate.done) {
+      broadcast(room, { t: 'home', idx: room.players.indexOf(p), team: p.team, state: pub(room) });
+      return nextTurnFn(room);
+    }
+    room.phase = 'end'; room.stage = 'idle'; room.tok++;
+    const w = room.players.findIndex(o => o.team === p.team);
+    broadcast(room, { t: 'end', winner: w, team: p.team, state: pub(room) });
+    return;
+  }
   room.phase = 'end'; room.stage = 'idle'; room.tok++;
   broadcast(room, { t: 'end', winner: room.players.indexOf(p), state: pub(room) });
 }
@@ -143,7 +164,7 @@ function joinRoom(ws, room, name, skin) {
   room.players.push(p);
   if (!room.host) room.host = p.id;
   ws._room = room; ws._pid = p.id;
-  send(ws, { t: 'joined', you: p.id, code: room.code, host: room.host, phase: room.phase, quick: !!room.quick });
+  send(ws, { t: 'joined', you: p.id, code: room.code, host: room.host, phase: room.phase, quick: !!room.quick, mode: room.mode });
   if (!room.quick) broadcast(room, lobbyMsg(room));
   return p;
 }
@@ -154,8 +175,9 @@ wss.on('connection', ws => {
       const m = JSON.parse(raw);
       const room = ws._room;
       if (m.t === 'create') {
-        const size = [2, 3, 4].includes(+m.size) ? +m.size : 4;
-        const r = makeRoom(size); joinRoom(ws, r, cleanName(m.name), m.skin);
+        const mode = m.mode === 'team' ? 'team' : 'ffa';
+        const size = mode === 'team' ? 4 : ([2, 3, 4].includes(+m.size) ? +m.size : 4);
+        const r = makeRoom(size, mode); joinRoom(ws, r, cleanName(m.name), m.skin);
         if (m.solo) startGame(r);
       } else if (m.t === 'join') {
         const r = rooms.get(String(m.code || '').toUpperCase().trim());
@@ -173,7 +195,7 @@ wss.on('connection', ws => {
         const p = r && r.players.find(x => x.id === m.pid);
         if (!p) return send(ws, { t: 'gone' });
         p.ws = ws; p.away = false; p.idle = 0; ws._room = r; ws._pid = p.id;
-        send(ws, { t: 'joined', you: p.id, code: r.code, host: r.host, phase: r.phase });
+        send(ws, { t: 'joined', you: p.id, code: r.code, host: r.host, phase: r.phase, mode: r.mode });
         if (r.phase === 'lobby') broadcast(r, lobbyMsg(r)); else send(ws, { t: r.phase === 'end' ? 'snap' : 'snap', state: pub(r), phase: r.phase });
       } else if (!room) return;
       else if (m.t === 'size') { if (ws._pid === room.host && room.phase === 'lobby') { room.size = Math.max(Math.min(4, room.players.length), [2, 3, 4].includes(+m.n) ? +m.n : room.size); broadcast(room, lobbyMsg(room)); } }
