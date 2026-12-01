@@ -18,7 +18,8 @@ const wss = new WebSocketServer({ server });
 const N = 39;                       // last square (the oasis)
 const BOOST = new Set([4, 12, 21, 29]);   // +3
 const TRAP = new Set([8, 16, 25, 33]);    // -3
-const SEQ = [2, 4, 1, 5, 3];              // fixed card order, same for everyone
+const SEQ = [2, 4, 1, 5, 3];              // kept for reference only
+const rndCard = () => 1 + R(5);            // random card 1..5 for every draw
 const BOT_NAMES = ['سلمى', 'يوسف', 'نور', 'كريم', 'هنا', 'عمر', 'مريم', 'آدم', 'ليلى', 'زياد'];
 const R = n => Math.floor(Math.random() * n);
 const rooms = new Map();
@@ -37,7 +38,7 @@ function makeRoom(size) {
   const room = { code: makeCode(), players: [], host: null, size, phase: 'lobby', turn: 0, tok: 0, stage: 'idle', timer: null };
   rooms.set(room.code, room); return room;
 }
-function resetPlayer(p) { p.pos = 0; p.nxt = 3; p.hand = [SEQ[0], SEQ[1], SEQ[2]]; p.idle = 0; p.away = false; }
+function resetPlayer(p) { p.pos = 0; p.nxt = 0; p.hand = [rndCard(), rndCard(), rndCard()]; p.idle = 0; p.away = false; }
 function startGame(room) {
   const humans = room.players.filter(p => !p.bot);
   room.size = Math.max(room.size, Math.min(4, humans.length));
@@ -88,7 +89,7 @@ function play(room, p, k) {
   if (room.stage !== 'play' || cur(room) !== p || !(k >= 0 && k < 3)) return;
   room.stage = 'busy'; room.tok++;
   const card = p.hand[k];
-  p.hand[k] = SEQ[p.nxt % SEQ.length]; p.nxt++;
+  p.hand[k] = rndCard(); p.nxt++;
   const from = p.pos;
   const s = simulate(room, p, card);
   p.pos = s.to;
