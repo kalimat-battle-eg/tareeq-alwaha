@@ -246,10 +246,10 @@ function landHint(pos,c,idx){const to=Math.min(N,pos+c);let f=to;if(BOOST.includ
 let canPlay=false,handKey='';
 function renderHand(anim){
   const mi=myIdx();const mine=curIdx===mi&&mi>=0&&phase==='play';canPlay=mine;
-  const me_=state.players[mi>=0?mi:curIdx];const hand=(mine?state.players[mi]:state.players[curIdx]).hand;
+  const hp=state.players[curIdx>=0?curIdx:(mi>=0?mi:0)];const hand=(mine?state.players[mi]:hp).hand;
   $('g-hand').innerHTML=hand.map((c,k)=>`<button class="card go${anim===k?' new':''}" data-k="${k}" ${mine?'':'disabled'}><div class="v">${ar(c)}</div><div class="d">${'●'.repeat(c)}</div><div class="h">${mine?landHint(state.players[mi].pos,c,mi):''}</div></button>`).join('');
   $('g-hand').querySelectorAll('.card').forEach(b=>b.onclick=()=>{if(!canPlay)return;canPlay=false;cardS();vib(20);send({t:'play',slot:+b.dataset.k});$('g-hand').querySelectorAll('.card').forEach(x=>x.disabled=true)});
-  $('g-status').textContent=mine?'دورك! اختار كارت 👇':'دور '+state.players[curIdx].name+(state.players[curIdx].bot?' (كمبيوتر)':'')+'…';
+  $('g-status').textContent=mine?'دورك! اختار كارت 👇':(curIdx<0?'السباق بدأ…':'دور '+state.players[curIdx].name+(state.players[curIdx].bot?' (كمبيوتر)':'')+'…');
 }
 function renderAll(){renderPlayers();renderHand();document.querySelectorAll('.tok').forEach((t,i)=>t.classList.toggle('cur',i===curIdx))}
 let tInt=null;
@@ -331,7 +331,7 @@ $('b-again').onclick=()=>send({t:'rematch'});
 $('b-home').onclick=()=>{renderProf();localStorage.removeItem('tw.sess');location.href=location.pathname};
 $('b-how').onclick=()=>$('m-how').classList.add('on');$('how-ok').onclick=()=>$('m-how').classList.remove('on');
 const rp=new URLSearchParams(location.search).get('room');if(rp){const c=rp.toUpperCase().slice(0,4);$('joincode').value=c;$('invite').style.display='block';$('inv-code').textContent=c;if(localStorage.getItem('tw.name'))setTimeout(()=>joinCode(c),400)}
-load();if(saved&&saved.pid){connect()}
+load();if(saved&&saved.pid&&!rp){connect()}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
